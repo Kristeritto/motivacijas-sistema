@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skolas Motivācijas Sistēma</title>
+
+    <style>
+        :root {
+            --bg: #eef3f8;
+            --surface: #ffffff;
+            --surface-soft: #f4f7fb;
+            --text: #172033;
+            --muted: #667085;
+            --primary: #1d4ed8;
+            --primary-dark: #102a63;
+            --positive: #16a34a;
+            --negative: #dc2626;
+            --warning: #f59e0b;
+            --purple: #7c3aed;
+            --shadow: 0 18px 45px rgba(15, 23, 42, 0.12);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .page-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            width: 100%;
+            padding: 24px clamp(20px, 6vw, 72px);
+            background: linear-gradient(135deg, #0f172a, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: clamp(22px, 3vw, 30px);
+            font-weight: 800;
+            letter-spacing: 0;
+        }
+
+        .hero {
+            position: relative;
+            min-height: 380px;
+            padding: clamp(56px, 9vw, 96px) clamp(20px, 6vw, 72px);
+            display: flex;
+            align-items: center;
+            color: #ffffff;
+            overflow: hidden;
+            background:
+                linear-gradient(90deg, rgba(15, 23, 42, 0.86), rgba(29, 78, 216, 0.52)),
+                url("https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=2070&auto=format&fit=crop");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .hero-content {
+            width: min(760px, 100%);
+        }
+
+        .hero h1 {
+            max-width: 720px;
+            font-size: clamp(36px, 6vw, 64px);
+            line-height: 1.05;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            max-width: 680px;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: clamp(16px, 2vw, 19px);
+            line-height: 1.75;
+        }
+
+        main {
+            width: min(1180px, calc(100% - 40px));
+            margin: -44px auto 0;
+            display: grid;
+            grid-template-columns: minmax(300px, 390px) 1fr;
+            gap: 28px;
+            align-items: start;
+            flex: 1;
+            position: relative;
+            z-index: 2;
+        }
+
+        .panel,
+        .note {
+            background: var(--surface);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .panel {
+            padding: 26px;
+            position: sticky;
+            top: 24px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h2 {
+            color: var(--primary-dark);
+            font-size: 24px;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 8px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 14px 15px;
+            background: var(--surface-soft);
+            color: var(--text);
+            font: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        textarea {
+            min-height: 128px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: rgba(29, 78, 216, 0.45);
+            box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+            background: #ffffff;
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        button {
+            min-height: 46px;
+            border: 0;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #ffffff;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.03);
+            box-shadow: 0 10px 18px rgba(15, 23, 42, 0.14);
+        }
+
+        .positive {
+            background: var(--positive);
+        }
+
+        .negative {
+            background: var(--negative);
+        }
+
+        .theme-toggle {
+            width: 100%;
+            margin-top: 12px;
+            background: #111827;
+        }
+
+        .notes-area {
+            min-width: 0;
+        }
+
+        .notes-header {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 18px;
+            color: var(--primary-dark);
+        }
+
+        .notes-header h2 {
+            font-size: clamp(26px, 4vw, 34px);
+        }
+
+        .counter {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .notes-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .empty-state {
+            padding: 38px;
+            border: 2px dashed rgba(29, 78, 216, 0.22);
+            border-radius: var(--radius);
+            background: rgba(255, 255, 255, 0.58);
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .note {
+            position: relative;
+            padding: 24px 58px 22px 24px;
+            overflow: hidden;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .note::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 8px;
+            background: var(--positive);
+        }
+
+        .note.negative-note::before {
+            background: var(--negative);
+        }
+
+        .category-homework {
+            border-top: 5px solid var(--primary);
+        }
+
+        .category-behavior {
+            border-top: 5px solid var(--warning);
+        }
+
+        .category-participation {
+            border-top: 5px solid var(--purple);
+        }
+
+        .student-name {
+            margin-bottom: 10px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .note-text {
+            color: #3f4a5f;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .note-footer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 18px;
+            justify-content: space-between;
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 36px;
+            min-height: 36px;
+            padding: 0;
+            border-radius: 10px;
+            background: #ef4444;
+        }
+
+        footer {
+            margin-top: 52px;
+            padding: 24px 20px;
+            background: #0f172a;
+            color: rgba(255, 255, 255, 0.84);
+            text-align: center;
+        }
+
+        .dark-mode {
+            --bg: #101828;
+            --surface: #182235;
+            --surface-soft: #263449;
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --primary-dark: #dbeafe;
+            --shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+        }
+
+        .dark-mode input:focus,
+        .dark-mode textarea:focus,
+        .dark-mode select:focus {
+            background: #202f46;
+        }
+
+        .dark-mode .note-text {
+            color: #e2e8f0;
+        }
+
+        .dark-mode .empty-state {
+            background: rgba(24, 34, 53, 0.72);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 900px) {
+            main {
+                grid-template-columns: 1fr;
+                margin-top: -28px;
+            }
+
+            .panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 560px) {
+            header {
+                padding: 20px;
+            }
+
+            .hero {
+                min-height: 340px;
+            }
+
+            main {
+                width: min(100% - 28px, 1180px);
+            }
+
+            .button-row {
+                grid-template-columns: 1fr;
+            }
+
+            .note {
+                padding-right: 24px;
+                padding-top: 58px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-shell">
+        <header>
+            <div class="logo">🎓 Skolas Motivācijas Sistēma</div>
+        </header>
+
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Studentu motivācijas un uzvedības platforma</h1>
+                <p>
+                    Ērts rīks skolotājiem pozitīvu un negatīvu piezīmju pierakstīšanai,
+                    skolēnu aktivitāšu pārskatīšanai un klases ikdienas novērojumu saglabāšanai.
+                </p>
+            </div>
+        </section>
+
+        <main>
+            <section class="panel" aria-labelledby="formTitle">
+                <div class="section-heading">
+                    <h2 id="formTitle">➕ Pievienot piezīmi</h2>
+                </div>
+
+                <label for="studentName">Skolēna vārds</label>
+                <input type="text" id="studentName" placeholder="Piemēram, Anna Kalniņa">
+
+                <label for="noteText">Piezīme</label>
+                <textarea id="noteText" placeholder="Ievadi īsu, skaidru piezīmi..."></textarea>
+
+                <label for="emojiSelect">Noskaņa</label>
+                <select id="emojiSelect">
+                    <option value="😊">😊 Pozitīvi</option>
+                    <option value="👏">👏 Labs darbs</option>
+                    <option value="⭐">⭐ Izcili</option>
+                    <option value="🔥">🔥 Aktīvs</option>
+                    <option value="⚠️">⚠️ Brīdinājums</option>
+                    <option value="😔">😔 Nepietiekami</option>
+                </select>
+
+                <label for="categorySelect">Kategorija</label>
+                <select id="categorySelect">
+                    <option value="homework">📘 Mājasdarbs</option>
+                    <option value="behavior">🟠 Uzvedība</option>
+                    <option value="participation">🟣 Piedalīšanās</option>
+                </select>
+
+                <div class="button-row">
+                    <button class="positive" type="button" data-type="positive">➕ Pozitīvs</button>
+                    <button class="negative" type="button" data-type="negative">➖ Negatīvs</button>
+                </div>
+
+                <button class="theme-toggle" type="button" id="themeToggle">🌙 Tumšais režīms</button>
+            </section>
+
+            <section class="notes-area" aria-labelledby="notesTitle">
+                <div class="notes-header">
+                    <h2 id="notesTitle">📋 Pēdējās piezīmes</h2>
+                    <span class="counter" id="notesCounter">0 piezīmes</span>
+                </div>
+
+                <div id="notesContainer" class="notes-list"></div>
+            </section>
+        </main>
+
+        <footer>
+            © 2026 Skolas Motivācijas Sistēma | Ilga Lorberga
+        </footer>
+    </div>
+
+    <script>
+        const notesContainer = document.getElementById("notesContainer");
+        const notesCounter = document.getElementById("notesCounter");
+        const themeToggle = document.getElementById("themeToggle");
+        const storageKey = "studentNotes";
+        const themeKey = "darkMode";
+
+        let notes = JSON.parse(localStorage.getItem(storageKey)) || [];
+
+        document.querySelectorAll("[data-type]").forEach((button) => {
+            button.addEventListener("click", () => addNote(button.dataset.type));
+        });
+
+        themeToggle.addEventListener("click", toggleDarkMode);
+
+        if (localStorage.getItem(themeKey) === "enabled") {
+            document.body.classList.add("dark-mode");
+        }
+
+        renderNotes();
+
+        function addNote(type) {
+            const studentName = document.getElementById("studentName").value.trim();
+            const noteText = document.getElementById("noteText").value.trim();
+            const emoji = document.getElementById("emojiSelect").value;
+            const category = document.getElementById("categorySelect").value;
+
+            if (!studentName || !noteText) {
+                alert("Lūdzu aizpildi skolēna vārdu un piezīmi!");
+                return;
+            }
+
+            notes.unshift({
+                id: crypto.randomUUID(),
+                type,
+                studentName,
+                noteText,
+                emoji,
+                category,
+                date: new Date().toISOString()
+            });
+
+            saveNotes();
+            renderNotes();
+
+            document.getElementById("studentName").value = "";
+            document.getElementById("noteText").value = "";
+            document.getElementById("studentName").focus();
+        }
+
+        function renderNotes() {
+            notesContainer.innerHTML = "";
+            notesCounter.textContent = `${notes.length} ${notes.length === 1 ? "piezīme" : "piezīmes"}`;
+
+            if (notes.length === 0) {
+                notesContainer.innerHTML = `
+                    <div class="empty-state">
+                        Pagaidām nav nevienas piezīmes. Pievieno pirmo ierakstu, lai tas parādītos šeit.
+                    </div>
+                `;
+                return;
+            }
+
+            notes.forEach((note) => {
+                notesContainer.appendChild(createNoteElement(note));
+            });
+        }
+
+        function createNoteElement(note) {
+            const article = document.createElement("article");
+            article.className = `note ${note.type}-note category-${note.category}`;
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-btn";
+            deleteButton.type = "button";
+            deleteButton.textContent = "✖";
+            deleteButton.setAttribute("aria-label", "Dzēst piezīmi");
+            deleteButton.addEventListener("click", () => deleteNote(note.id));
+
+            const name = document.createElement("div");
+            name.className = "student-name";
+            name.textContent = `${note.emoji} ${note.studentName}`;
+
+            const text = document.createElement("div");
+            text.className = "note-text";
+            text.textContent = note.noteText;
+
+            const footer = document.createElement("div");
+            footer.className = "note-footer";
+
+            const date = document.createElement("div");
+            date.textContent = `📅 ${formatDate(note.date)}`;
+
+            const type = document.createElement("div");
+            type.textContent = note.type === "positive" ? "🟢 Pozitīvs" : "🔴 Negatīvs";
+
+            footer.append(date, type);
+            article.append(deleteButton, name, text, footer);
+
+            return article;
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter((note) => note.id !== id);
+            saveNotes();
+            renderNotes();
+        }
+
+        function saveNotes() {
+            localStorage.setItem(storageKey, JSON.stringify(notes));
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark-mode");
+            localStorage.setItem(
+                themeKey,
+                document.body.classList.contains("dark-mode") ? "enabled" : "disabled"
+            );
+        }
+
+        function formatDate(value) {
+            return new Intl.DateTimeFormat("lv-LV", {
+                dateStyle: "short",
+                timeStyle: "short"
+            }).format(new Date(value));
+        }
+    </script>
+</body>
+</html>
